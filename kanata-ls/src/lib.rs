@@ -191,11 +191,29 @@ struct Config {
     main_config_file: String,
     #[serde(rename = "localKeysVariant")]
     def_local_keys_variant: DefLocalKeysVariant,
+    #[serde(default)]
     format: ExtensionFormatterOptions,
-    #[serde(rename = "envVariables")]
+    #[serde(rename = "envVariables", default)]
     env_variables: HashMap<String, String>,
-    #[serde(rename = "dimInactiveConfigItems")]
+    #[serde(rename = "dimInactiveConfigItems", default = "default_true")]
     dim_inactive_config_items: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            includes_and_workspaces: IncludesAndWorkspaces::Single,
+            main_config_file: "kanata.kbd".into(),
+            def_local_keys_variant: DefLocalKeysVariant::Linux,
+            format: ExtensionFormatterOptions::default(),
+            env_variables: HashMap::new(),
+            dim_inactive_config_items: true,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Clone, Copy)]
@@ -206,13 +224,14 @@ enum IncludesAndWorkspaces {
     Workspace,
 }
 
-#[derive(Debug, Deserialize, Clone, Copy)]
+#[derive(Debug, Default, Deserialize, Clone, Copy)]
 enum DefLocalKeysVariant {
     #[serde(rename = "deflocalkeys-win")]
     Win,
     #[serde(rename = "deflocalkeys-wintercept")]
     Wintercept,
     #[serde(rename = "deflocalkeys-linux")]
+    #[default]
     Linux,
     #[serde(rename = "deflocalkeys-macos")]
     MacOS,
@@ -260,8 +279,19 @@ impl WorkspaceOptions {
 #[serde(rename_all = "camelCase")]
 // "interface FormatterSettings" in TS server.
 pub struct ExtensionFormatterOptions {
+    #[serde(default = "default_true")]
     enable: bool,
+    #[serde(default = "default_true")]
     use_defsrc_layout_on_deflayers: bool,
+}
+
+impl Default for ExtensionFormatterOptions {
+    fn default() -> Self {
+        Self {
+            enable: true,
+            use_defsrc_layout_on_deflayers: true,
+        }
+    }
 }
 
 #[wasm_bindgen]
@@ -288,8 +318,9 @@ impl KanataLanguageServer {
             ..
         } = from_value(initialize_params).unwrap();
 
-        let mut config: Config =
-            serde_json::from_str(initialization_options.unwrap().to_string().as_str()).unwrap();
+        let mut config: Config = initialization_options
+            .map(|v| serde_json::from_str(v.to_string().as_str()).unwrap())
+            .unwrap_or_default();
 
         log!("{:?}", &config);
 
