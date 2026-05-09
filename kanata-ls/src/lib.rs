@@ -501,6 +501,8 @@ impl KanataLanguageServer {
                 if self.upsert_document(updated_doc).is_none() {
                     log!("updated untracked doc: {}", uri);
                 }
+                let KlsParsedWorkspace { diagnostics, .. } = self.parse();
+                self.send_diagnostics(&diagnostics);
             }
 
             // This is the type of event we'll receive when a Kanata file is deleted, either via the
