@@ -138,7 +138,9 @@
     "esbuild-client": "esbuild client=./client/src --bundle --outdir=out --external:vscode --format=cjs --platform=node",
     "esbuild-server": "esbuild server=./server/src --bundle --outdir=out --external:vscode --format=cjs --platform=node",
     "esbuild-all": "yarn esbuild-server --sourcemap && yarn esbuild-client --sourcemap",
-    "vscode:prepublish": "yarn esbuild-server --minify && yarn esbuild-client --minify"
+"vscode:prepublish": "yarn esbuild-server --minify && yarn esbuild-client --minify",
+    "build:standalone": "make build-standalone",
+    "install:standalone": "make install-standalone"
   },
   "dependencies": {
     "vscode-languageclient": "^8.1.0",
